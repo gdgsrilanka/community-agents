@@ -1,0 +1,11 @@
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    include: [
+      'test/**/*.test.ts',
+      'agents/*/test/**/*.test.ts',
+      'packages/*/test/**/*.test.ts',
+    ],
+  },
+})

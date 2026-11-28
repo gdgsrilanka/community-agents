@@ -1,0 +1,35 @@
+apiVersion: agents.gdgsrilanka.org/v1
+id: hello
+name: Hello
+avatar: null
+description: Template agent. Accepts webhooks and logs which event arrived. Used to test the platform.
+owner: github.com/gdgsrilanka
+version: 0.1.0
+source: https://github.com/gdgsrilanka/community-agents/tree/main/agents/hello
+
+triggers:
+  events: []
+  manual: true
+  schedule: null
+
+# The smallest permission there is: the event's name and dates.
+permissions:
+  - event.read
+
+# No address here: it differs for each deployment, so the platform's registry
+# holds it. The platform signs each webhook with a Google ID token, and Cloud
+# Run only lets the platform's service account call the service.
+delivery:
+  auth: google-id-token
+
+runTimeoutMinutes: 5
+
+settings:
+  type: object
+  properties: {}
+
+data:
+  # Calls no model and keeps nothing.
+  modelProviders: []
+  sendsFields: []
+  retention: none

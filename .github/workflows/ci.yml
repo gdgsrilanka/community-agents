@@ -1,0 +1,34 @@
+# Lint, type-check, test and build every pull request and every push to main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run check
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bun run check:agents
+
+  images:
+    # Builds each agent's image, without pushing it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          for dir in agents/*/; do
+            agent=$(basename "$dir")
+            docker build --build-arg "AGENT=$agent" -t "$agent" .
+          done

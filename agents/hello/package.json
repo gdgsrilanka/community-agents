@@ -1,0 +1,9 @@
+{
+  "name": "@gdgsrilanka/agent-hello",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "bun --watch src/server.ts"
+  }
+}

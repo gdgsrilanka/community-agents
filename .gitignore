@@ -1,0 +1,9 @@
+node_modules
+.DS_Store
+dist
+*.local
+.env
+*-debug.log
+# Eval datasets hold real application data. They stay in the private bucket.
+evals/data
+*.jsonl

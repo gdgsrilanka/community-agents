@@ -1,0 +1,113 @@
+# Releases an agent when its VERSION changes on main: builds its image, pushes
+# it to Artifact Registry and deploys it to dev. Prod gets the same image after
+# someone approves the run in the `production` environment. The `dev` and
+# `production` environments each set an APP_URL variable.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: ['agents/*/VERSION']
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: asia-southeast1-docker.pkg.dev
+  IMAGES: asia-southeast1-docker.pkg.dev/gdg-sri-lanka-community/community-agents
+  # Set up by infra/setup-gcp.sh. The provider only accepts this repository's main branch.
+  WIF_PROVIDER: projects/1008194287659/locations/global/workloadIdentityPools/github/providers/community-agents
+  DEPLOY_SA: github-agents-deploy@gdg-sri-lanka-community.iam.gserviceaccount.com
+
+jobs:
+  changed:
+    runs-on: ubuntu-latest
+    outputs:
+      agents: ${{ steps.changed.outputs.agents }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: infra/changed-agents.sh "$BEFORE" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
+
+  dev:
+    needs: changed
+    if: needs.changed.outputs.agents != '[]'
+    runs-on: ubuntu-latest
+    environment: dev
+    strategy:
+      fail-fast: false
+      matrix:
+        agent: ${{ fromJSON(needs.changed.outputs.agents) }}
+    concurrency:
+      group: release-dev-${{ matrix.agent }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      # Keyless sign-in to Google Cloud (Workload Identity Federation).
+      id-token: write
+    env:
+      AGENT: ${{ matrix.agent }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bun run check:agents
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and push the image
+        run: |
+          image="$IMAGES/$AGENT:$(cat "agents/$AGENT/VERSION")-${GITHUB_SHA::7}"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          gcloud auth configure-docker "$REGISTRY" --quiet
+          docker build --build-arg "AGENT=$AGENT" -t "$image" .
+          docker push "$image"
+
+      - name: Deploy to dev
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: infra/deploy.sh "$AGENT" dev "$IMAGE"
+
+  prod:
+    needs: [changed, dev]
+    runs-on: ubuntu-latest
+    # Add required reviewers to this environment in the repository settings.
+    environment: production
+    strategy:
+      fail-fast: false
+      matrix:
+        agent: ${{ fromJSON(needs.changed.outputs.agents) }}
+    concurrency:
+      group: release-prod-${{ matrix.agent }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AGENT: ${{ matrix.agent }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      # The image that was just deployed to dev, not a new build.
+      - name: Deploy to prod
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          image="$IMAGES/$AGENT:$(cat "agents/$AGENT/VERSION")-${GITHUB_SHA::7}"
+          infra/deploy.sh "$AGENT" prod "$image"
