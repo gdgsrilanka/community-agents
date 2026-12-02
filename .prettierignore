@@ -1,0 +1,3 @@
+dist
+packages/agent-spec/schema
+agents/*/prompt.md

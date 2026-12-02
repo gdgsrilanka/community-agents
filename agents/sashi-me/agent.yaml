@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../packages/agent-spec/schema/agent.schema.json
+apiVersion: agents.gdgsrilanka.org/v1
+id: sashi-me
+name: S.A.S.H.I. – M.E.
+short: SASHI
+emoji: 🍣
+description: >-
+  Speaker Assistant & Scheduling Hub Intelligence – Management Engine. Works
+  the Speaker Hunting tracker: follows up with invitees, keeps stages and
+  follow-up dates current, and creates speaker placeholders once someone
+  confirms. Every email waits for a person to approve it.
+version: 1.0.0
+authors: [chamodshehanka]
+model: gemini-3.8-flash
+thinking: medium
+triggers:
+  manual: true
+  schedule: daily
+input:
+  scope: workstream
+  tracker: outreach
+tools:
+  - list_items
+  - update_item
+  - create_speaker_placeholder
+  - draft_email
+  - suggest_manual_follow_up
+  - finish
+limits:
+  calls: 25
+  writes: 8
+  outputTokens: 16000
+role: volunteer
+capabilities: [ops.view, program.view]

@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../packages/agent-spec/schema/agent.schema.json
+apiVersion: agents.gdgsrilanka.org/v1
+id: hello-event
+name: Event Pulse
+emoji: 👋
+description: >-
+  A sample agent: reads the event's workstreams and program and reports how
+  the event is doing and what looks at risk. It changes nothing.
+version: 0.1.0
+authors: [chamodshehanka]
+model: gemini-3.8-flash
+thinking: low
+triggers:
+  manual: true
+  schedule: null
+input:
+  scope: event
+tools:
+  - get_event
+  - get_event_progress
+  - list_workstreams
+  - get_program
+  - finish
+limits:
+  calls: 10
+  writes: 0
+role: viewer
+capabilities: [event.view, ops.view, program.view]

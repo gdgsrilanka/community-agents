@@ -1,0 +1,27 @@
+name: Validate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Spec tests
+        run: bun test
+      - name: Types and formatting
+        run: bun run check
+      - name: Agents
+        # Every agent must be valid, and every changed agent must bump VERSION.
+        run: bun run validate --base origin/${{ github.base_ref }}
+      - name: Secrets
+        # The gitleaks binary, not the action: the action needs a licence on org repos.
+        run: docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest detect --source /repo --log-opts "origin/${{ github.base_ref }}..HEAD"
