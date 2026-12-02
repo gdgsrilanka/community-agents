@@ -93,7 +93,14 @@ describe('repo checks', () => {
     expect(catalogSchema.parse(JSON.parse(JSON.stringify(catalog)))).toEqual(
       catalog,
     )
-    expect(renderSite(catalog)).toContain('Pulse')
+    const site = renderSite(catalog)
+    expect(site.map((p) => p.path)).toEqual([
+      'index.html',
+      'agents/pulse/index.html',
+    ])
+    expect(site[0]!.html).toContain('Pulse')
+    // README HTML is shown as text, never rendered.
+    expect(site[1]!.html).toContain('<h1>Pulse</h1>')
   })
 
   test('a tampered prompt fails the digest', () => {

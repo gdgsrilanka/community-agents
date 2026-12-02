@@ -83,7 +83,8 @@ switch (command) {
       join(values.out, 'catalog.json'),
       `${JSON.stringify(catalog, null, 2)}\n`,
     )
-    write(join(values.out, 'index.html'), renderSite(catalog))
+    for (const page of renderSite(catalog))
+      write(join(values.out, page.path), page.html)
     break
   }
   case 'schema': {
