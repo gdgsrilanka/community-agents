@@ -14,7 +14,11 @@
       "default": "./dist/index.js"
     },
     "./tools.json": "./dist/tools.json",
-    "./agent.schema.json": "./schema/agent.schema.json"
+    "./agent.schema.json": "./schema/agent.schema.json",
+    "./repo": {
+      "types": "./dist/repo.d.ts",
+      "default": "./dist/repo.js"
+    }
   },
   "bin": {
     "agent-spec": "./dist/cli.js"
