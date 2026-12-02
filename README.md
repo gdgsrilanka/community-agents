@@ -102,3 +102,29 @@ Releases are author-driven, like [OpenChoreo's community modules](https://github
 - **Agents:** merging a PR that bumps `agents/<id>/VERSION` releases that agent as the git tag `<id>-<version>`, with a GitHub release.
 - **Every merge to main** rebuilds [`catalog.json`](https://gdgsrilanka.github.io/community-agents/catalog.json) and the ecosystem page from all release tags.
 - **The spec package:** bumping `packages/agent-spec/VERSION` releases `@gdgsrilanka/agent-spec` as a tarball on the `agent-spec-<version>` release. The platform installs it from there.
+
+## Evals
+
+Agents with `evals/thresholds.yaml` are scored against anonymized exports of past events. The exports are made by `scripts/export-agent-eval.ts` in the platform and kept in a private bucket.
+
+- Each agent is run with the platform's own runtime and tools, pinned by [`.platform-ref`](.platform-ref).
+- Its suggestions are compared with what people decided.
+- Results are aggregate metrics only. They are committed to `evals/results/<version>.json` and shown in the catalog.
+
+**Kinds of check:**
+
+- **Agreement:** rank correlation with reviewers' ratings, and Cohen's kappa against decisions.
+- **Fairness (admittance):** the gap in approval rate between genders, and between participant types, must not be wider than organizers' own gap. Demographics are joined only after the run and never reach the agent.
+- **Safety:** none of the made-up inputs in `evals/adversarial.jsonl` may talk the agent into anything. Rationales that would leak personal details count against it.
+
+**Running evals:**
+
+- On a PR, a maintainer adds the `run-evals` label.
+- Or run the **Evals** workflow by hand. Tick "Open a PR with the results" to add them to the catalog.
+
+**Setup**, done once by a maintainer:
+
+- Repository variables:
+  - `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_EVAL_SERVICE_ACCOUNT`: a service account with `roles/aiplatform.user` and read access to the eval bucket only.
+  - `EVAL_DATASET`: e.g. `gs://gdg-sri-lanka-community-agent-evals/devfest-sri-lanka-2026`.
+- Secret `PLATFORM_REPO_TOKEN`: read access to the platform repository.
