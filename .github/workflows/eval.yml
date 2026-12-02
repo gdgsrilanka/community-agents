@@ -1,0 +1,131 @@
+name: Evals
+
+# Scores agents against anonymized datasets of past events, with the
+# platform's own runtime, on Vertex AI. Runs only when a maintainer asks:
+# by adding the run-evals label to a PR from this repository, or by hand.
+# Fork PRs never get credentials, and nothing here uses pull_request_target.
+#
+# Needs (set by a maintainer, see README → Evals):
+#   vars.GCP_WORKLOAD_IDENTITY_PROVIDER, vars.GCP_EVAL_SERVICE_ACCOUNT,
+#   vars.EVAL_DATASET (gs://…/<eventId>), secrets.PLATFORM_REPO_TOKEN
+
+on:
+  pull_request:
+    types: [labeled, synchronize]
+  workflow_dispatch:
+    inputs:
+      agents:
+        description: Agent ids, space-separated (empty for every agent with evals)
+        required: false
+        default: ''
+      commit:
+        description: Open a PR with the results
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'run-evals') &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Platform
+        uses: actions/checkout@v5
+        with:
+          repository: gdgsrilanka/community-events-admin
+          token: ${{ secrets.PLATFORM_REPO_TOKEN }}
+          path: platform
+          fetch-depth: 0
+      - name: Pin the platform
+        # .platform-ref names the platform commit (or branch) evals run with.
+        run: git -C platform checkout "$(cat .platform-ref)"
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Use this checkout's agent spec
+        # So a PR that changes the spec is evaluated with it.
+        run: |
+          bun run build
+          cd platform
+          bun install --frozen-lockfile
+          rm -rf node_modules/@gdgsrilanka/agent-spec
+          cp -r ../packages/agent-spec node_modules/@gdgsrilanka/agent-spec
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_EVAL_SERVICE_ACCOUNT }}
+
+      - name: Which agents
+        id: which
+        run: |
+          if [ -n "${{ inputs.agents }}" ]; then
+            ids="${{ inputs.agents }}"
+          elif [ "${{ github.event_name }}" = pull_request ]; then
+            ids=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- agents \
+              | cut -d/ -f2 | sort -u | tr '\n' ' ')
+          else
+            ids=$(ls agents | tr '\n' ' ')
+          fi
+          with_evals=""
+          for id in $ids; do
+            [ -f "agents/$id/evals/thresholds.yaml" ] && with_evals="$with_evals $id"
+          done
+          echo "ids=$with_evals" >> "$GITHUB_OUTPUT"
+
+      - name: Run evals
+        if: steps.which.outputs.ids != ''
+        env:
+          GOOGLE_CLOUD_PROJECT: gdg-sri-lanka-community
+        run: |
+          status=0
+          for id in ${{ steps.which.outputs.ids }}; do
+            version=$(cat "agents/$id/VERSION")
+            mkdir -p "agents/$id/evals/results"
+            echo "## $id $version" >> "$GITHUB_STEP_SUMMARY"
+            if bun platform/scripts/run-agent-eval.ts \
+                --agent="agents/$id" \
+                --dataset="${{ vars.EVAL_DATASET }}" \
+                --out="agents/$id/evals/results/$version.json" 2> "$id.log"; then
+              echo "Passed" >> "$GITHUB_STEP_SUMMARY"
+            else
+              status=1
+              echo "Failed" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            # Aggregate metrics only; the datasets never leave the bucket.
+            sed 's/^/    /' "$id.log" >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit $status
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.which.outputs.ids != ''
+        with:
+          name: eval-results
+          path: agents/*/evals/results/*.json
+
+      - name: Open a PR with the results
+        if: always() && inputs.commit && steps.which.outputs.ids != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="evals/$(date -u +%Y%m%d%H%M%S)"
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git checkout -b "$branch"
+          git add agents/*/evals/results/*.json
+          git commit -m "Add eval results for ${{ steps.which.outputs.ids }}" || exit 0
+          git push origin "$branch"
+          gh pr create --title "Eval results:${{ steps.which.outputs.ids }}" \
+            --body "From the Evals workflow run ${{ github.run_id }}. Merging adds them to the catalog."

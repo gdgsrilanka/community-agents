@@ -1,0 +1,40 @@
+{
+  "name": "@gdgsrilanka/agent-spec",
+  "description": "The agent.yaml format for GDG Sri Lanka community agents, the catalog the platform installs from, and a CLI to check them.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gdgsrilanka/community-agents.git",
+    "directory": "packages/agent-spec"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tools.json": "./dist/tools.json",
+    "./agent.schema.json": "./schema/agent.schema.json",
+    "./repo": {
+      "types": "./dist/repo.d.ts",
+      "default": "./dist/repo.js"
+    }
+  },
+  "bin": {
+    "agent-spec": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schema"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/tools.json dist/tools.json && bun src/cli.ts schema --out schema/agent.schema.json"
+  },
+  "dependencies": {
+    "yaml": "^2.8.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
+  }
+}

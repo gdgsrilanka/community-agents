@@ -1,0 +1,265 @@
+{
+  "finish": {
+    "effect": "read",
+    "scopes": ["event", "workstream", "cfp", "registrations"],
+    "summary": "Ends the run with a plain-text summary and an in-app report."
+  },
+
+  "list_items": {
+    "effect": "read",
+    "scopes": ["workstream"],
+    "summary": "Every item on the agent's outreach tracker."
+  },
+  "update_item": {
+    "effect": "direct",
+    "scopes": ["workstream"],
+    "summary": "Changes the stage, follow-up date or notes of an item the agent owns."
+  },
+  "create_speaker_placeholder": {
+    "effect": "direct",
+    "scopes": ["workstream"],
+    "summary": "Creates a speaker profile and placeholder session for a confirmed invitee."
+  },
+  "draft_email": {
+    "effect": "draft",
+    "scopes": ["workstream"],
+    "summary": "Writes an email to an invitee for a person to approve."
+  },
+  "suggest_manual_follow_up": {
+    "effect": "draft",
+    "scopes": ["workstream"],
+    "summary": "Writes a message for a person to send by hand."
+  },
+
+  "list_proposals_for_review": {
+    "effect": "read",
+    "scopes": ["cfp"],
+    "summary": "CFP proposals, without anything that identifies the speakers."
+  },
+  "get_proposal_for_review": {
+    "effect": "read",
+    "scopes": ["cfp"],
+    "summary": "One CFP proposal in full, without anything that identifies the speakers."
+  },
+  "suggest_review": {
+    "effect": "draft",
+    "scopes": ["cfp"],
+    "summary": "Suggests a score and recommendation for a proposal, for a person to approve."
+  },
+  "list_registrations_for_review": {
+    "effect": "read",
+    "scopes": ["registrations"],
+    "summary": "Codelab registrations, without names, contact details or demographics."
+  },
+  "get_registration_for_review": {
+    "effect": "read",
+    "scopes": ["registrations"],
+    "summary": "One codelab registration, without names, contact details or demographics."
+  },
+  "suggest_admittance": {
+    "effect": "draft",
+    "scopes": ["registrations"],
+    "summary": "Suggests whether a registration qualifies, and for which track, for a person to approve."
+  },
+
+  "get_event": {
+    "effect": "read",
+    "scopes": ["event", "workstream", "cfp", "registrations"],
+    "summary": "The event's details and CFP settings."
+  },
+  "list_members": {
+    "effect": "read",
+    "scopes": ["event"],
+    "summary": "The event's team and their roles."
+  },
+  "list_audit_logs": {
+    "effect": "read",
+    "scopes": ["event"],
+    "summary": "The event's activity log."
+  },
+  "list_submissions": {
+    "effect": "read",
+    "scopes": ["event"],
+    "summary": "CFP submissions as the agent's role sees them."
+  },
+  "get_submission": {
+    "effect": "read",
+    "scopes": ["event"],
+    "summary": "One CFP submission as the agent's role sees it."
+  },
+  "get_inform_status": {
+    "effect": "read",
+    "scopes": ["event"],
+    "summary": "Which speakers have been told the CFP outcome."
+  },
+  "rate_submission": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Rates a submission."
+  },
+  "comment_on_submission": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Comments on a submission."
+  },
+  "get_program": {
+    "effect": "read",
+    "scopes": ["event", "workstream"],
+    "summary": "Speakers and sessions."
+  },
+  "get_schedule": {
+    "effect": "read",
+    "scopes": ["event", "workstream"],
+    "summary": "Rooms, slots and what is placed where."
+  },
+  "update_speaker": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Edits a speaker profile."
+  },
+  "update_session": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Edits a session."
+  },
+  "upsert_room": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Adds or edits a room."
+  },
+  "upsert_slot": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Adds or edits a schedule slot."
+  },
+  "place_schedule_item": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Places a session in a slot."
+  },
+  "remove_schedule_item": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Removes a session from the schedule."
+  },
+  "get_event_progress": {
+    "effect": "read",
+    "scopes": ["event", "workstream"],
+    "summary": "How every workstream is doing."
+  },
+  "list_workstreams": {
+    "effect": "read",
+    "scopes": ["event", "workstream"],
+    "summary": "The event's workstreams."
+  },
+  "update_workstream_progress": {
+    "effect": "draft",
+    "scopes": ["event", "workstream"],
+    "summary": "Updates a workstream's status and checklist."
+  },
+  "list_tracker_items": {
+    "effect": "read",
+    "scopes": ["event", "workstream"],
+    "summary": "Items on any workstream's tracker."
+  },
+  "upsert_tracker_item": {
+    "effect": "draft",
+    "scopes": ["event", "workstream"],
+    "summary": "Adds or edits a tracker item."
+  },
+  "move_tracker_item": {
+    "effect": "draft",
+    "scopes": ["event", "workstream"],
+    "summary": "Moves a tracker item to another stage."
+  },
+  "list_people": {
+    "effect": "read",
+    "scopes": ["event", "workstream"],
+    "summary": "The event's people roster."
+  },
+  "upsert_person": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Adds or edits someone on the roster."
+  },
+  "list_shifts": {
+    "effect": "read",
+    "scopes": ["event"],
+    "summary": "Volunteer shifts."
+  },
+  "upsert_shift": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Adds or edits a volunteer shift."
+  },
+  "list_workstream_ratings": {
+    "effect": "read",
+    "scopes": ["event"],
+    "summary": "Volunteer ratings on a workstream."
+  },
+  "rate_volunteer": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Rates a volunteer."
+  },
+  "list_sponsors": {
+    "effect": "read",
+    "scopes": ["event", "workstream"],
+    "summary": "Sponsors and their stages."
+  },
+  "get_sponsor": {
+    "effect": "read",
+    "scopes": ["event", "workstream"],
+    "summary": "One sponsor with its activity."
+  },
+  "upsert_sponsor": {
+    "effect": "draft",
+    "scopes": ["event", "workstream"],
+    "summary": "Adds or edits a sponsor."
+  },
+  "move_sponsor_stage": {
+    "effect": "draft",
+    "scopes": ["event", "workstream"],
+    "summary": "Moves a sponsor to another stage."
+  },
+  "add_sponsor_activity": {
+    "effect": "draft",
+    "scopes": ["event", "workstream"],
+    "summary": "Logs an activity on a sponsor."
+  },
+  "get_tickets_config": {
+    "effect": "read",
+    "scopes": ["event", "registrations"],
+    "summary": "Ticket tiers and codelab tracks."
+  },
+  "list_registrations": {
+    "effect": "read",
+    "scopes": ["event"],
+    "summary": "Registrations as the agent's role sees them."
+  },
+  "set_registrations_qualified": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Marks registrations qualified or not."
+  },
+  "assign_registration_tracks": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Assigns registrations to codelab tracks."
+  },
+  "update_registration_notes": {
+    "effect": "draft",
+    "scopes": ["event"],
+    "summary": "Edits a registration's organizer notes."
+  },
+  "run_query": {
+    "effect": "read",
+    "scopes": ["event"],
+    "summary": "Runs a CQL query over the event's data."
+  },
+  "list_dashboards": {
+    "effect": "read",
+    "scopes": ["event"],
+    "summary": "The event's saved CQL dashboards."
+  }
+}
