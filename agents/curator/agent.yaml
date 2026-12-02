@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../packages/agent-spec/schema/agent.schema.json
+apiVersion: agents.gdgsrilanka.org/v1
+id: curator
+name: Curator
+emoji: 🧭
+description: >-
+  A blind first-round reviewer for CFP proposals. Reads each proposal without
+  knowing who sent it and suggests a score, a recommendation and a short
+  rationale. Suggestions go to organizers, who may post them to the review
+  discussion. It never rates or decides anything.
+version: 1.0.0
+authors: [chamodshehanka]
+model: gemini-3.8-flash
+thinking: high
+triggers:
+  manual: true
+  schedule: null
+input:
+  scope: cfp
+tools:
+  - list_proposals_for_review
+  - get_proposal_for_review
+  - suggest_review
+  - finish
+limits:
+  calls: 60
+  writes: 25
+  outputTokens: 24000
+role: viewer
+capabilities: [cfp.view]
