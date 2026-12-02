@@ -53,9 +53,10 @@ jobs:
           tag="agent-spec-$version"
           if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then exit 0; fi
           cd packages/agent-spec
-          npm version "$version" --no-git-tag-version --allow-same-version
+          # Set the version without npm: npm would try to resolve the whole workspace.
+          bun -e "const f = 'package.json'; const p = await Bun.file(f).json(); p.version = '$version'; await Bun.write(f, JSON.stringify(p, null, 2) + '\n')"
           bun run build
-          npm pack
+          bun pm pack
           cd ../..
           git tag -a "$tag" -m "agent-spec $version"
           git push origin "$tag"
