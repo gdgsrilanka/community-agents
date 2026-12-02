@@ -1,0 +1,82 @@
+name: Release
+
+# Author-driven, like OpenChoreo's community modules: merging a bumped
+# agents/<id>/VERSION releases that agent as the tag <id>-<version>, and a
+# bumped packages/agent-spec/VERSION releases the spec as agent-spec-<version>.
+# Every push to main then rebuilds the catalog and the ecosystem page.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run validate
+
+      - name: Release agents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          bun packages/agent-spec/src/cli.ts unreleased | while read -r id version tag; do
+            git tag -a "$tag" -m "$id $version"
+            git push origin "$tag"
+            bun packages/agent-spec/src/cli.ts bundle "$tag" > "$tag.json"
+            gh release create "$tag" "$tag.json" \
+              --title "$id $version" \
+              --notes-file "agents/$id/README.md"
+          done
+
+      - name: Release the spec package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat packages/agent-spec/VERSION)
+          tag="agent-spec-$version"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then exit 0; fi
+          cd packages/agent-spec
+          npm version "$version" --no-git-tag-version --allow-same-version
+          bun run build
+          npm pack
+          cd ../..
+          git tag -a "$tag" -m "agent-spec $version"
+          git push origin "$tag"
+          gh release create "$tag" "packages/agent-spec/gdgsrilanka-agent-spec-$version.tgz" \
+            --title "agent-spec $version" \
+            --notes "Install with: bun add https://github.com/${{ github.repository }}/releases/download/$tag/gdgsrilanka-agent-spec-$version.tgz"
+
+      - name: Build the catalog
+        run: |
+          git fetch --tags --force
+          bun run catalog
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  pages:
+    needs: release
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

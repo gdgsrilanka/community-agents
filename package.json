@@ -1,0 +1,21 @@
+{
+  "name": "community-agents",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "bun run --cwd packages/agent-spec build",
+    "test": "bun test",
+    "validate": "bun packages/agent-spec/src/cli.ts validate",
+    "catalog": "bun packages/agent-spec/src/cli.ts catalog --out dist",
+    "format": "prettier --write .",
+    "check": "prettier --check . && tsc -p packages/agent-spec --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "prettier": "^3.6.0",
+    "typescript": "^6.0.2"
+  }
+}

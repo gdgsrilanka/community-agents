@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "const": "agents.gdgsrilanka.org/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,39}$",
+      "description": "Must match the folder name."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "short": {
+      "description": "A nickname for tight spaces, e.g. \"SASHI\".",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "emoji": {
+      "type": "string",
+      "maxLength": 8
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 280
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "description": "Must match the VERSION file."
+    },
+    "authors": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^@?[A-Za-z0-9-]+$"
+      },
+      "description": "GitHub usernames."
+    },
+    "model": {
+      "type": "string",
+      "pattern": "^gemini-[a-z0-9.-]+$",
+      "description": "A Gemini model on Vertex AI."
+    },
+    "thinking": {
+      "default": "medium",
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "triggers": {
+      "default": {
+        "manual": true,
+        "schedule": null
+      },
+      "type": "object",
+      "properties": {
+        "manual": {
+          "default": true,
+          "type": "boolean"
+        },
+        "schedule": {
+          "default": null,
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "hourly",
+                "daily",
+                "weekly"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string",
+          "enum": [
+            "event",
+            "workstream",
+            "cfp",
+            "registrations"
+          ]
+        },
+        "tracker": {
+          "description": "workstream scope only: the tracker template it works on.",
+          "type": "string",
+          "pattern": "^[a-z-]+$"
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "tools": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The platform tools it may call. Must include finish."
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "calls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "writes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "outputTokens": {
+          "default": 16000,
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 32000
+        }
+      },
+      "required": [
+        "calls",
+        "writes"
+      ],
+      "additionalProperties": false
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "organizer",
+        "volunteer",
+        "checkin",
+        "speaker",
+        "viewer"
+      ],
+      "description": "The role it is installed with unless the organizer picks another."
+    },
+    "capabilities": {
+      "default": [],
+      "description": "What its role must allow for the agent to work.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "event.view",
+          "event.edit",
+          "members.view",
+          "members.manage",
+          "cfp.view",
+          "cfp.rate",
+          "cfp.decide",
+          "cfp.inform",
+          "ops.view",
+          "ops.manage",
+          "program.view",
+          "program.manage",
+          "dashboards.manage",
+          "tickets.view",
+          "tickets.manage",
+          "tickets.checkin"
+        ]
+      }
+    },
+    "platform": {
+      "default": {
+        "minApi": 1
+      },
+      "type": "object",
+      "properties": {
+        "minApi": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "minApi"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "apiVersion",
+    "id",
+    "name",
+    "description",
+    "version",
+    "authors",
+    "model",
+    "input",
+    "tools",
+    "limits",
+    "role"
+  ],
+  "additionalProperties": false
+}
