@@ -81,7 +81,8 @@ export function loadAgent(source: Source, id: string): LoadedAgent {
 
   const yamlText = source.read(`${dir}/agent.yaml`)
   const version = source.read(`${dir}/VERSION`)?.trim() ?? null
-  const prompt = source.read(`${dir}/prompt.md`) ?? ''
+  // Trailing whitespace never matters to the model, so it doesn't change the digest.
+  const prompt = (source.read(`${dir}/prompt.md`) ?? '').trimEnd()
   const readme = source.read(`${dir}/README.md`) ?? ''
 
   let manifest: AgentManifest | null = null
