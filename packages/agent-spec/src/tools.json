@@ -4,7 +4,6 @@
     "scopes": ["event", "workstream", "cfp", "registrations"],
     "summary": "Ends the run with a plain-text summary and an in-app report."
   },
-
   "list_items": {
     "effect": "read",
     "scopes": ["workstream"],
@@ -30,7 +29,26 @@
     "scopes": ["workstream"],
     "summary": "Writes a message for a person to send by hand."
   },
-
+  "list_posts": {
+    "effect": "read",
+    "scopes": ["workstream"],
+    "summary": "Every post on the agent's content calendar that isn't dropped."
+  },
+  "propose_post": {
+    "effect": "draft",
+    "scopes": ["workstream"],
+    "summary": "Proposes a post with ready-to-use copy for a person to approve."
+  },
+  "reschedule_post": {
+    "effect": "draft",
+    "scopes": ["workstream"],
+    "summary": "Proposes a new publish date for a post on the calendar."
+  },
+  "get_registration_stats": {
+    "effect": "read",
+    "scopes": ["event", "workstream", "registrations"],
+    "summary": "Registration counts: totals, tracks, attendee mix and daily sign-ups. Counts only."
+  },
   "list_proposals_for_review": {
     "effect": "read",
     "scopes": ["cfp"],
@@ -61,7 +79,6 @@
     "scopes": ["registrations"],
     "summary": "Suggests whether a registration qualifies, and for which track, for a person to approve."
   },
-
   "get_event": {
     "effect": "read",
     "scopes": ["event", "workstream", "cfp", "registrations"],
