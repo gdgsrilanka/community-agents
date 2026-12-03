@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Event Pulse</title>
+  <!-- A little monitor that checks on the event and waves hello: its screen
+       is a visor with eyes, and the event's pulse runs underneath in the
+       four Google colours, one per beat. -->
+  <defs>
+    <linearGradient id="case" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6f4ea"/>
+      <stop offset="1" stop-color="#ceead6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- antenna -->
+  <path d="M26 12V7" stroke="#34a853" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="26" cy="5.5" r="3" fill="#34a853"/>
+
+  <!-- body -->
+  <rect x="6" y="12" width="40" height="38" rx="11" fill="url(#case)" stroke="#81c995" stroke-width="1.5"/>
+  <rect x="11" y="17" width="30" height="13" rx="6.5" fill="#202124"/>
+  <rect x="16" y="20.5" width="6" height="6" rx="3" fill="#8ab4f8"/>
+  <rect x="30" y="20.5" width="6" height="6" rx="3" fill="#8ab4f8"/>
+  <circle cx="20.5" cy="22" r="1" fill="#ffffff"/>
+  <circle cx="34.5" cy="22" r="1" fill="#ffffff"/>
+  <path d="M22 33.5q4 3 8 0" fill="none" stroke="#188038" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- the pulse: one beat per Google colour -->
+  <g fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 43h5l2-4 2 7" stroke="#4285f4"/>
+    <path d="M19 46l2-8 2 5h2" stroke="#ea4335"/>
+    <path d="M25 43l2-3 2 6" stroke="#fbbc04"/>
+    <path d="M29 46l2-5 2 2h9" stroke="#34a853"/>
+  </g>
+
+  <!-- feet -->
+  <rect x="14" y="50" width="6" height="5" rx="2" fill="#5f6368"/>
+  <rect x="32" y="50" width="6" height="5" rx="2" fill="#5f6368"/>
+
+  <!-- the wave -->
+  <path d="M46 30c4-3 6-8 6-13" fill="none" stroke="#81c995" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#fbbc04" stroke="#f9ab00" stroke-width="1">
+    <rect x="48.5" y="8" width="3.4" height="10" rx="1.7"/>
+    <rect x="52.2" y="7" width="3.4" height="11" rx="1.7"/>
+    <rect x="55.9" y="8.5" width="3.4" height="9.5" rx="1.7"/>
+    <path d="M47 16c-2-1-3.5 0-2.8 1.8l2.6 4.6c1.5 2.6 4 4 7 4 3.6 0 5.8-2.6 5.8-6V16H47Z"/>
+  </g>
+  <g stroke="#fbbc04" stroke-width="1.6" stroke-linecap="round">
+    <path d="M58 3.5l1.5-2M61.5 7l2-1"/>
+  </g>
+</svg>
