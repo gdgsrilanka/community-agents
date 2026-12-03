@@ -1,6 +1,6 @@
 # 📣 L.Y.A.
 
-**Launch Your Audience.** LYA is the marketing teammate on a **Content calendar** workstream. Each week (or when someone presses **Run**) it:
+**Launch Your Audience.** LYA is the marketing teammate on a marketing workstream: a **Content calendar**, or a **Task plan** such as a PR plan. Each week (or when someone presses **Run**) it:
 
 1. **Reads how registrations are going**: totals, the trend over the last two weeks, which codelab tracks are full or empty, and the mix of students, professionals and genders. It sees counts only, never a person.
 2. **Plans social media campaigns** on **YouTube, Facebook, Instagram, TikTok and LinkedIn** to fix what the numbers show. For example, a TikTok and Instagram push when students are few, LinkedIn speaker spotlights for professionals, last calls when sign-ups slow, and RSVP reminders and countdowns once registration closes.
@@ -24,5 +24,5 @@ At most 30 tool calls and 12 proposals per run.
 ## Installing
 
 1. On the event's **AI Agents** page, install LYA with the **Read-only** role. That role can see registration numbers and the program but can't change them.
-2. On LYA's page, click **Add to** your Content calendar workstream.
+2. On LYA's page, click **Add to** your Content calendar or PR plan workstream.
 3. It runs weekly, or click **Run now** with an instruction such as "focus on getting more women to register for the AI track".
