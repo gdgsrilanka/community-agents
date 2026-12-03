@@ -1,6 +1,6 @@
 name: Release
 
-# Author-driven, like OpenChoreo's community modules: merging a bumped
+# Author-driven: merging a bumped
 # agents/<id>/VERSION releases that agent as the tag <id>-<version>, and a
 # bumped packages/agent-spec/VERSION releases the spec as agent-spec-<version>.
 # Every push to main then rebuilds the catalog and the ecosystem page.
