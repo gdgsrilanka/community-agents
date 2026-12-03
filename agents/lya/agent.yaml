@@ -8,7 +8,7 @@ description: >-
   Launch Your Audience: reads how registrations are going and plans social
   media campaigns on YouTube, Facebook, Instagram, TikTok and LinkedIn, with
   ready-to-post copy. Every post waits for a person to approve it.
-version: 1.0.0
+version: 1.1.0
 authors: [chamodshehanka]
 model: gemini-3.8-flash
 thinking: medium
@@ -17,7 +17,8 @@ triggers:
   schedule: weekly
 input:
   scope: workstream
-  tracker: content
+  # A Content calendar, or a Task plan such as a PR plan.
+  tracker: [content, plan]
 tools:
   - get_registration_stats
   - get_event
