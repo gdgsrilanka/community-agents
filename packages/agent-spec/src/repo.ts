@@ -5,6 +5,7 @@ import { parse as parseYaml } from 'yaml'
 import { z } from 'zod'
 import {
   catalogSchema,
+  logoProblem,
   compareVersions,
   digestOf,
   evalSummarySchema,
@@ -61,6 +62,7 @@ export type LoadedAgent = {
   manifest: AgentManifest | null
   prompt: string
   readme: string
+  logo: string | null
   problems: Array<string>
 }
 
@@ -84,6 +86,9 @@ export function loadAgent(source: Source, id: string): LoadedAgent {
   // Trailing whitespace never matters to the model, so it doesn't change the digest.
   const prompt = (source.read(`${dir}/prompt.md`) ?? '').trimEnd()
   const readme = source.read(`${dir}/README.md`) ?? ''
+  const logo = source.read(`${dir}/logo.svg`)
+  const badLogo = logo === null ? null : logoProblem(logo)
+  if (badLogo) problems.push(`${dir}/logo.svg ${badLogo}.`)
 
   let manifest: AgentManifest | null = null
   if (yamlText === null) problems.push(`${dir}/agent.yaml is missing.`)
@@ -156,7 +161,7 @@ export function loadAgent(source: Source, id: string): LoadedAgent {
           )
       })
 
-  return { id, manifest, prompt, readme, problems }
+  return { id, manifest, prompt, readme, logo: badLogo ? null : logo, problems }
 }
 
 /** The agent folders in a checkout. */
@@ -198,6 +203,8 @@ export function unbumped(root: string, base: string) {
     .filter((p) => p.startsWith(`${AGENTS_DIR}/`))
     // Eval results are added after a release and don't change the agent.
     .filter((p) => !/\/evals\/results\//.test(p))
+    // Nor does a new logo: it's shown from main, whatever version is installed.
+    .filter((p) => !p.endsWith('/logo.svg'))
     .map((p) => p.split('/')[1]!)
   const tags = new Set(releaseTags(root).map((t) => t.tag))
   const problems: Array<string> = []
@@ -252,6 +259,19 @@ export function bundleAt(
     readme: agent.readme,
     evalSummary: results ? evalSummarySchema.parse(JSON.parse(results)) : null,
   }
+}
+
+/**
+ * Each agent's logo.svg from the working tree. Logos are published on the
+ * site next to the catalog (agents/<id>/logo.svg), not in it, so older
+ * platforms keep reading the catalog unchanged.
+ */
+export function agentLogos(root: string) {
+  return new Map(
+    validateRepo(root)
+      .filter((a) => a.logo !== null)
+      .map((a) => [a.id, a.logo!]),
+  )
 }
 
 export function buildCatalog(

@@ -21,6 +21,7 @@ agents/<id>/
   prompt.md           its instructions
   README.md           what it does, for organizers
   VERSION             bump to release
+  logo.svg            optional, 64×64 viewBox, plain SVG (no scripts or links out)
   evals/
     thresholds.yaml   the scores a release must reach (optional)
     adversarial.jsonl made-up inputs that try to talk it into something (optional)

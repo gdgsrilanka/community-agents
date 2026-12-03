@@ -7,7 +7,11 @@ import { TOOLS } from './manifest.js'
 // the platform installs from, sits next to it. Everything is static; the
 // only script filters the registry and remembers the theme.
 
-export type SitePage = { path: string; html: string }
+/** Each agent's logo.svg, by agent id. */
+export type Logos = ReadonlyMap<string, string>
+
+/** A file of the site: a page, or an agent's logo. */
+export type SiteFile = { path: string; content: string }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
@@ -160,6 +164,8 @@ h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 500; letter-spacing: -.5px;
 .card:hover { text-decoration: none; box-shadow: var(--shadow); transform: translateY(-2px); border-color: transparent; }
 .card .head { display: flex; gap: 14px; align-items: center; }
 .avatar { width: 48px; height: 48px; flex: none; border-radius: 14px; display: grid; place-items: center; font-size: 24px; }
+.avatar.logo-tile { background: var(--surface); border: 1px solid var(--line); }
+.avatar.logo-tile img { width: 82%; height: 82%; }
 .card h3 { margin: 0; font-size: 19px; font-weight: 500; }
 .meta { color: var(--muted); font-size: 13px; font-family: 'Google Sans Code', monospace; }
 .card p { margin: 0; color: var(--muted); font-size: 15px; flex: 1; }
@@ -248,6 +254,14 @@ const FILTER_SCRIPT = `<script>
 })()
 </script>`
 
+/** The agent's logo if it has one, else its emoji on a coloured tile. */
+function avatar(agent: CatalogAgent, base: string, logos: Logos) {
+  const m = agent.versions[0]!.manifest
+  if (logos.has(agent.id))
+    return `<div class="avatar logo-tile"><img src="${base}agents/${esc(agent.id)}/logo.svg" alt=""></div>`
+  return `<div class="avatar tone-${toneOf(agent.id)}">${m.emoji ? esc(m.emoji) : esc(m.name[0] ?? '?')}</div>`
+}
+
 const TONES = ['blue', 'red', 'yellow', 'green'] as const
 const toneOf = (id: string) =>
   TONES[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % TONES.length]
@@ -312,7 +326,7 @@ const evalBadge = (v: CatalogVersion) =>
     ? `<span class="badge tone-${v.evalSummary.passed ? 'green' : 'red'}">Evals ${v.evalSummary.passed ? 'passed' : 'failed'}</span>`
     : ''
 
-function card(agent: CatalogAgent) {
+function card(agent: CatalogAgent, logos: Logos) {
   const v = agent.versions[0]!
   const m = v.manifest
   const effects = new Set(
@@ -325,7 +339,7 @@ function card(agent: CatalogAgent) {
     .toLowerCase()
   return `<a class="card" href="agents/${esc(agent.id)}/" data-agent="${esc(search)}" data-scope-of="${esc(m.input.scope)}">
   <div class="head">
-    <div class="avatar tone-${toneOf(agent.id)}">${m.emoji ? esc(m.emoji) : esc(m.name[0] ?? '?')}</div>
+    ${avatar(agent, '', logos)}
     <div><h3>${esc(m.name)}</h3><div class="meta">${esc(agent.id)} · v${esc(agent.latest)}</div></div>
   </div>
   <p>${esc(m.description)}</p>
@@ -339,7 +353,7 @@ function card(agent: CatalogAgent) {
 </a>`
 }
 
-function indexPage(catalog: Catalog) {
+function indexPage(catalog: Catalog, logos: Logos) {
   const scopes = [
     ...new Set(catalog.agents.map((a) => a.versions[0]!.manifest.input.scope)),
   ]
@@ -405,7 +419,7 @@ function indexPage(catalog: Catalog) {
       </div>
     </div>
     <div class="grid">
-      ${catalog.agents.map(card).join('\n')}
+      ${catalog.agents.map((a) => card(a, logos)).join('\n')}
     </div>
     <div class="empty">No agent matches. Try another search.</div>
     <div class="contribute">
@@ -439,7 +453,7 @@ function indexPage(catalog: Catalog) {
   })
 }
 
-function agentPage(catalog: Catalog, agent: CatalogAgent) {
+function agentPage(catalog: Catalog, agent: CatalogAgent, logos: Logos) {
   const v = agent.versions[0]!
   const m = v.manifest
   const tools = m.tools
@@ -459,7 +473,7 @@ function agentPage(catalog: Catalog, agent: CatalogAgent) {
 <div class="wrap">
   <div class="crumbs"><a href="../../#agents">Agents</a> / ${esc(agent.id)}</div>
   <div class="agent-head">
-    <div class="avatar tone-${toneOf(agent.id)}">${m.emoji ? esc(m.emoji) : esc(m.name[0] ?? '?')}</div>
+    ${avatar(agent, '../../', logos)}
     <div><h1>${esc(m.name)}</h1><p>${esc(m.description)}</p></div>
   </div>
   <div class="layout">
@@ -494,12 +508,25 @@ function agentPage(catalog: Catalog, agent: CatalogAgent) {
 }
 
 /** Every page of the site, by path. */
-export function renderSite(catalog: Catalog): Array<SitePage> {
+export function renderSite(
+  catalog: Catalog,
+  logos: Logos = new Map(),
+): Array<SiteFile> {
   return [
-    { path: 'index.html', html: indexPage(catalog) },
-    ...catalog.agents.map((agent) => ({
-      path: `agents/${agent.id}/index.html`,
-      html: agentPage(catalog, agent),
-    })),
+    { path: 'index.html', content: indexPage(catalog, logos) },
+    ...catalog.agents.flatMap((agent) => [
+      {
+        path: `agents/${agent.id}/index.html`,
+        content: agentPage(catalog, agent, logos),
+      },
+      ...(logos.has(agent.id)
+        ? [
+            {
+              path: `agents/${agent.id}/logo.svg`,
+              content: logos.get(agent.id)!,
+            },
+          ]
+        : []),
+    ]),
   ]
 }

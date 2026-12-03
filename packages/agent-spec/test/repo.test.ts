@@ -98,9 +98,9 @@ describe('repo checks', () => {
       'index.html',
       'agents/pulse/index.html',
     ])
-    expect(site[0]!.html).toContain('Pulse')
+    expect(site[0]!.content).toContain('Pulse')
     // README HTML is shown as text, never rendered.
-    expect(site[1]!.html).toContain('<h1>Pulse</h1>')
+    expect(site[1]!.content).toContain('<h1>Pulse</h1>')
   })
 
   test('a tampered prompt fails the digest', () => {
