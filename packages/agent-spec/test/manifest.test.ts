@@ -4,6 +4,7 @@ import {
   renderPrompt,
   unknownPlaceholders,
 } from '../src/manifest.js'
+import { logoProblem } from '../src/catalog.js'
 
 const base = {
   apiVersion: 'agents.gdgsrilanka.org/v1',
@@ -94,5 +95,28 @@ describe('prompt placeholders', () => {
     expect(unknownPlaceholders('{{agent.name}} {{secrets.key}}')).toEqual([
       'secrets.key',
     ])
+  })
+})
+
+describe('logos', () => {
+  test('plain SVGs are fine', () => {
+    expect(
+      logoProblem(
+        '<svg viewBox="0 0 8 8"><defs><linearGradient id="g"/></defs><rect fill="url(#g)"/></svg>',
+      ),
+    ).toBeNull()
+  })
+
+  test.each([
+    ['<svg><script>alert(1)</script></svg>', /scripts/],
+    ['<svg onload="alert(1)"></svg>', /event handlers/],
+    [
+      '<svg><a href="https://example.com"><rect/></a></svg>',
+      /link within itself/,
+    ],
+    ['<svg><rect fill="url(https://example.com/x)"/></svg>', /url\(#/],
+    ['<html><svg></svg></html>', /start with <svg/],
+  ])('refuses %s', (svg, why) => {
+    expect(logoProblem(svg)).toMatch(why)
   })
 })

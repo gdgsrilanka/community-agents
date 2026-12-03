@@ -15,6 +15,26 @@ import type { AgentManifest } from './manifest.js'
 
 export const CATALOG_SCHEMA_VERSION = 1
 
+export const LOGO_MAX_BYTES = 20_000
+
+/**
+ * Why an SVG can't be a logo, or null. Logos are shown as images, where
+ * scripts never run, but they're kept plain anyway: no scripts, event
+ * handlers, embedded HTML or links out.
+ */
+export function logoProblem(svg: string): string | null {
+  if (Buffer.byteLength(svg) > LOGO_MAX_BYTES)
+    return `is over ${LOGO_MAX_BYTES / 1000} KB`
+  if (!/^\s*<svg[\s>]/.test(svg)) return 'must start with <svg'
+  if (/<script|<foreignObject|<iframe|<image/i.test(svg))
+    return 'may not contain scripts, embedded HTML or images'
+  if (/\son[a-z]+\s*=/i.test(svg)) return 'may not contain event handlers'
+  if (/(?:href|src)\s*=\s*["'](?!#)/i.test(svg))
+    return 'may only link within itself (href="#…")'
+  if (/url\(\s*["']?(?!#)/i.test(svg)) return 'may only use url(#…) references'
+  return null
+}
+
 /** How an agent scored against the anonymized eval datasets. */
 export const evalSummarySchema = z.strictObject({
   ranAt: z.iso.datetime(),

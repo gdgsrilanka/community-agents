@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util'
 import { z } from 'zod'
 import { agentManifestSchema } from './manifest.js'
 import {
+  agentLogos,
   buildCatalog,
   bundleAt,
   tagOf,
@@ -83,8 +84,8 @@ switch (command) {
       join(values.out, 'catalog.json'),
       `${JSON.stringify(catalog, null, 2)}\n`,
     )
-    for (const page of renderSite(catalog))
-      write(join(values.out, page.path), page.html)
+    for (const file of renderSite(catalog, agentLogos(root)))
+      write(join(values.out, file.path), file.content)
     break
   }
   case 'schema': {

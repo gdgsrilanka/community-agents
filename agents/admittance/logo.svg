@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Admittance</title>
+  <!-- A nod to the Book of Admittance and the Quill of Acceptance, which
+       wrote down every young witch and wizard the moment they were born.
+       Here the book lies open to this year's codelab, and an enchanted quill
+       with an AI visor writes the names, ending in a golden tick. -->
+  <defs>
+    <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8e24aa"/>
+      <stop offset="1" stop-color="#4a148c"/>
+    </linearGradient>
+    <linearGradient id="feather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c2e7ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- the book: worn purple cover, gold corners, cream pages -->
+  <path d="M4 32h56v18a4 4 0 0 1-4 4H36l-4 3-4-3H8a4 4 0 0 1-4-4Z" fill="url(#cover)"/>
+  <path d="M4 50a4 4 0 0 0 4 4h4v-4ZM60 50a4 4 0 0 1-4 4h-4v-4Z" fill="#fbbc04"/>
+  <path d="M7 31c8-3 17-3 25 1v21c-8-4-17-4-25-1Z" fill="#fff8e1" stroke="#e8dcc0" stroke-width="1"/>
+  <path d="M57 31c-8-3-17-3-25 1v21c8-4 17-4 25-1Z" fill="#fffdf5" stroke="#e8dcc0" stroke-width="1"/>
+  <path d="M32 32v21" stroke="#d7c49e" stroke-width="1.2"/>
+
+  <!-- names already written down -->
+  <g fill="none" stroke="#9aa0a6" stroke-width="1.3" stroke-linecap="round">
+    <path d="M11 37.5c4-1 9-1 16 .5"/>
+    <path d="M11 41.5c3-.8 7-.8 12 .2"/>
+    <path d="M11 45.5c4-1 9-1 16 .5"/>
+    <path d="M36 37.5c5-1.4 10-1.4 16-.4"/>
+  </g>
+
+  <!-- the newest entry, in gold, ends in a tick -->
+  <path d="M37 44l3 3 6.5-7" fill="none" stroke="#f9ab00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- the quill, writing by itself -->
+  <path d="M47.5 39.5 60 7c-9 2.5-15 10-17 20l-1.5 9.5Z" fill="url(#feather)" stroke="#8ab4f8" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M47.5 39.5 57 11" stroke="#1a73e8" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M46.6 40.3 44.6 44l3.4-2.4Z" fill="#202124"/>
+  <!-- its visor -->
+  <rect x="45" y="18.5" width="11" height="5.6" rx="2.8" fill="#202124" transform="rotate(-62 50.5 21.3)"/>
+  <circle cx="49.3" cy="23.6" r="1.1" fill="#8ab4f8"/>
+  <circle cx="51.6" cy="19.2" r="1.1" fill="#8ab4f8"/>
+
+  <!-- a little magic, in Google colours -->
+  <path d="M16 12l1.2 3.3 3.3 1.2-3.3 1.2L16 21l-1.2-3.3-3.3-1.2 3.3-1.2Z" fill="#4285f4"/>
+  <path d="M29 6l.8 2.2 2.2.8-2.2.8L29 12l-.8-2.2-2.2-.8 2.2-.8Z" fill="#ea4335"/>
+  <path d="M34 20l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z" fill="#34a853"/>
+  <circle cx="23" cy="25" r="1.3" fill="#fbbc04"/>
+</svg>
