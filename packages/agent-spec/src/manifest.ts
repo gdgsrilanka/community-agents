@@ -101,10 +101,14 @@ export const agentManifestSchema = z
     input: z.strictObject({
       scope: z.enum(SCOPES),
       tracker: z
-        .string()
-        .regex(/^[a-z-]+$/)
+        .union([
+          z.string().regex(/^[a-z-]+$/),
+          z.array(z.string().regex(/^[a-z-]+$/)).min(1),
+        ])
         .optional()
-        .describe('workstream scope only: the tracker template it works on.'),
+        .describe(
+          'workstream scope only: the tracker template it works on, or a list of them.',
+        ),
     }),
     tools: z
       .array(z.string())
@@ -156,6 +160,16 @@ export const agentManifestSchema = z
   })
 
 export type AgentManifest = z.output<typeof agentManifestSchema>
+
+/** The trackers a workstream agent works on, however the manifest lists them. */
+export const trackersOf = (m: {
+  input: { tracker?: string | Array<string> }
+}) =>
+  m.input.tracker === undefined
+    ? []
+    : Array.isArray(m.input.tracker)
+      ? m.input.tracker
+      : [m.input.tracker]
 
 /** Words in prompt.md that the platform fills in from the manifest. */
 export const PLACEHOLDERS = {

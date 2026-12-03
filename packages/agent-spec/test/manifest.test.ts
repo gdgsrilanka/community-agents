@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   agentManifestSchema,
   renderPrompt,
+  trackersOf,
   unknownPlaceholders,
 } from '../src/manifest.js'
 import { logoProblem } from '../src/catalog.js'
@@ -118,5 +119,22 @@ describe('logos', () => {
     ['<html><svg></svg></html>', /start with <svg/],
   ])('refuses %s', (svg, why) => {
     expect(logoProblem(svg)).toMatch(why)
+  })
+})
+
+describe('trackers', () => {
+  test('one or a list', () => {
+    const one = agentManifestSchema.parse({
+      ...base,
+      input: { scope: 'workstream', tracker: 'content' },
+      tools: ['list_posts', 'finish'],
+    })
+    const many = agentManifestSchema.parse({
+      ...base,
+      input: { scope: 'workstream', tracker: ['content', 'plan'] },
+      tools: ['list_posts', 'finish'],
+    })
+    expect(trackersOf(one)).toEqual(['content'])
+    expect(trackersOf(many)).toEqual(['content', 'plan'])
   })
 })
