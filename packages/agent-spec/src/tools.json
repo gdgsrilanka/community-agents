@@ -77,7 +77,7 @@
   "suggest_admittance": {
     "effect": "draft",
     "scopes": ["registrations"],
-    "summary": "Suggests whether a registration qualifies, and for which track, for a person to approve."
+    "summary": "Suggests whether a registration qualifies, its rubric score, and for which track, for a person to approve."
   },
   "get_event": {
     "effect": "read",
