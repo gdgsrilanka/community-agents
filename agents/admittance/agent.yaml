@@ -5,10 +5,10 @@ name: Admittance
 emoji: 🎟️
 description: >-
   Reads codelab registrations waiting for a decision, without names, contact
-  details or demographics, and suggests who qualifies and which track fits
-  them best. Organizers approve each suggestion; it never approves anyone or
-  sends email.
-version: 1.0.0
+  details or demographics, scores each goal against the codelab rubric and
+  suggests who qualifies and which track fits them best. Organizers approve
+  each suggestion; it never approves anyone or sends email.
+version: 1.1.0
 authors: [chamodshehanka]
 model: gemini-3.8-flash
 thinking: medium
